@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أداة الاستخراج السريع</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #172038, #090d16 70%);
+      color: #f1f5f9;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(18, 25, 43, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    p.desc {
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .input-group {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(9, 13, 22, 0.75);
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #38bdf8;
+    }
+
+    .extract-btn {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #06101d;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .extract-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+    }
+
+    .extract-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .progress-wrap {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.25s ease;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      min-height: 22px;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #ecfdf5;
+    }
+
+    .result-box h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: #6ee7b7;
+    }
+
+    .result-box p {
+      font-size: 13.5px;
+      color: #d1fae5;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      background: transparent;
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .copyright {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .copyright img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(248, 113, 113, 0.7);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.25);
+      flex-shrink: 0;
+    }
+
+    .secret-triggers {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      background: rgba(244, 114, 182, 0.08);
+      color: #f472b6;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mini-icon-btn:hover {
+      transform: scale(1.12);
+      background: rgba(244, 114, 182, 0.18);
+      border-color: rgba(244, 114, 182, 0.55);
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.28);
+    }
+
+    .mini-icon-btn.active {
+      background: rgba(244, 114, 182, 0.24);
+      border-color: rgba(244, 114, 182, 0.7);
+      color: #ff85c0;
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.35);
+    }
+
+    .server-icon-btn {
+      border-color: rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.08);
+      color: #38bdf8;
+    }
+
+    .server-icon-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+    }
+
+    .server-icon-btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+    }
+
+    .secret-panel {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 15px;
+      background: rgba(11, 16, 30, 0.9);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      text-align: right;
+      animation: panelFadeIn 0.28s ease;
+    }
+
+    .secret-panel.open {
+      display: block;
+    }
+
+    .servers-panel {
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    @keyframes panelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* القلوب الصاعدة خلف البطاقات */
+    .floating-hearts-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .rising-heart {
+      position: absolute;
+      bottom: -24px;
+      color: #f472b6;
+      opacity: 0;
+      user-select: none;
+      filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.45));
+      animation: riseHeart var(--dur, 4.2s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes riseHeart {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.75) rotate(-8deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--max-opacity, 0.65);
+      }
+      50% {
+        transform: translateY(-95px) translateX(var(--drift, 10px)) scale(1) rotate(8deg);
+      }
+      85% {
+        opacity: var(--max-opacity, 0.65);
+      }
+      100% {
+        transform: translateY(-210px) translateX(calc(var(--drift, 10px) * -0.6)) scale(1.12) rotate(-6deg);
+        opacity: 0;
+      }
+    }
+
+    .panel-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f9a8d4;
+    }
+
+    .servers-panel .panel-title {
+      color: #7dd3fc;
+    }
+
+    .hide-panel-btn {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .hide-panel-btn:hover {
+      background: rgba(244, 114, 182, 0.2);
+      color: #fff;
+    }
+
+    .friends-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .friend-card {
+      background: rgba(22, 31, 54, 0.68);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .friend-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .friend-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .friend-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    /* 1. oussama: رايق وهادئ من الآخر + طفو بطيء ناعم + إطار ذهبي */
+    .friend-oussama {
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .friend-oussama .friend-avatar {
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+      animation: chillFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes chillFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    /* 2. . (يزن): معصب + اهتزازة سريعة حادة وتوهج قرمزي */
+    .friend-yazan {
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+    .friend-yazan .friend-avatar {
+      border: 2.5px solid #ef4444;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.55);
+      animation: angryShake 0.55s ease-in-out infinite;
+    }
+    @keyframes angryShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.02); }
+      20% { transform: translate(-2.5px, -1px) rotate(-5deg) scale(1.05); }
+      40% { transform: translate(2.5px, 1px) rotate(5deg) scale(1.03); }
+      60% { transform: translate(-2px, 1px) rotate(-4deg) scale(1.06); }
+      80% { transform: translate(2px, -1px) rotate(4deg) scale(1.02); }
+    }
+
+    /* 3. ! ☈  Kar4vex: قفزة نيون زرقاء نشيطة */
+    .friend-kar4vex {
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .friend-kar4vex .friend-avatar {
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      animation: kar4vexHop 2.1s ease-in-out infinite;
+    }
+    @keyframes kar4vexHop {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      35% { transform: translateY(-5px) scale(1.05); }
+      70% { transform: translateY(0px) scale(0.98); }
+    }
+
+    /* 4. 𝕂𝕙𝕒𝕝𝕖𝕕: يضحك شوي + قفزات ضحك مرحة وإمالة بإطار أصفر */
+    .friend-khaled {
+      border-color: rgba(250, 204, 21, 0.38);
+    }
+    .friend-khaled .friend-avatar {
+      border: 2.5px solid #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.5);
+      animation: laughBounce 1.15s ease-in-out infinite;
+    }
+    @keyframes laughBounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      25% { transform: translateY(-4px) rotate(8deg) scale(1.05); }
+      50% { transform: translateY(0px) rotate(-6deg) scale(0.97); }
+      75% { transform: translateY(-3px) rotate(6deg) scale(1.04); }
+    }
+
+    /* بطاقة السيرفر: THE NORTH نيون أزرق هادئ وحلو */
+    .server-card {
+      background: rgba(16, 26, 48, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 13px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.14);
+    }
+
+    .server-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+      flex-shrink: 0;
+      animation: northNeonCalm 3.2s ease-in-out infinite;
+    }
+
+    @keyframes northNeonCalm {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      }
+      50% {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 0 22px rgba(96, 165, 250, 0.85);
+      }
+    }
+
+    .server-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #e0f2fe;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      letter-spacing: 0.6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">SYSTEM SCANNER v2.4</span>
+    <h1>لوحة الاستخراج السريع</h1>
+    <p class="desc">أدخل اسم المستخدم (اختياري) ثم اضغط «استخراج» لبدء الفحص وإرسال التقرير.</p>
+
+    <div class="input-group">
+      <label for="discordUser">يوزر ديسكورد أو الاسم الظاهر</label>
+      <input id="discordUser" type="text" placeholder="مثال: @username أو الاسم" maxlength="64" />
+    </div>
+
+    <button id="extractBtn" class="extract-btn">استخراج</button>
+
+    <div id="progressWrap" class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <div id="statusText" class="status"></div>
+
+    <div id="resultBox" class="result-box">
+      <h2>تم إرسال التقرير بنجاح</h2>
+      <p>اكتملت عملية الاستخراج وإرسال البيانات إلى القناة المحددة.</p>
+      <button id="resetBtn" class="reset-btn">إعادة التجربة</button>
+    </div>
+
+    <footer class="copyright">
+      <img src="image_1a8b65.png" alt="Ali_Tobe" />
+      <span>جميع الحقوق محفوظة Ali_Tobe@</span>
+    </footer>
+
+    <div class="secret-triggers">
+      <button id="heartToggleBtn" class="mini-icon-btn" type="button" title="أفضل الأصدقاء" aria-label="أفضل الأصدقاء">♥</button>
+      <button id="serverToggleBtn" class="mini-icon-btn server-icon-btn" type="button" title="أفضل السيرفرات" aria-label="أفضل السيرفرات">✦</button>
+    </div>
+
+    <section id="friendsPanel" class="secret-panel" aria-hidden="true">
+      <div id="friendsHeartsBg" class="floating-hearts-bg" aria-hidden="true"></div>
+
+      <div class="panel-content">
+        <div class="panel-header">
+          <span class="panel-title">أفضل الأصدقاء</span>
+          <button id="hideFriendsBtn" class="hide-panel-btn" type="button">إخفاء</button>
+        </div>
+
+        <div class="friends-grid">
+          <div class="friend-card friend-oussama">
+            <img class="friend-avatar" src="oussama.webp" alt="oussama" />
+            <span class="friend-name">oussama</span>
+          </div>
+
+          <div class="friend-card friend-yazan">
+            <img class="friend-avatar" src=". (يزن).webp" alt=". (يزن)" />
+            <span class="friend-name">. (يزن)</span>
+          </div>
+
+          <div class="friend-card friend-kar4vex">
+            <img class="friend-avatar" src="! ☈  Kar4vex.webp" alt="! ☈  Kar4vex" />
+            <span class="friend-name">! ☈  Kar4vex</span>
+          </div>
+
+          <div class="friend-card friend-khaled">
+            <img class="friend-avatar" src="𝕂𝕙𝕒𝕝𝕖𝕕.webp" alt="𝕂𝕙𝕒𝕝𝕖𝕕" />
+            <span class="friend-name">𝕂𝕙𝕒𝕝𝕖𝕕</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="serversPanel" class="secret-panel servers-panel" aria-hidden="true">
+      <div id="serversHeartsBg" class="floating-hearts-bg" aria-hidden="true"></div>
+
+      <div class="panel-content">
+        <div class="panel-header">
+          <span class="panel-title">أفضل السيرفرات بالنسبة لي</span>
+          <button id="hideServersBtn" class="hide-panel-btn" type="button">إخفاء</button>
+        </div>
+
+        <div class="server-card">
+          <img class="server-avatar" src="THE-NORTH.jpg" alt="THE NORTH" />
+          <span class="server-name">THE NORTH</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://discord.com/api/webhooks/1579749442620231751/tWJx0OGPDR9PQmmegpFTTtepAffFD1uCpuNEbGpauDMNWsykVa39GqVyY-8sJFFZU3cy";
+
+    const extractBtn = document.getElementById("extractBtn");
+    const discordUserInput = document.getElementById("discordUser");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const resultBox = document.getElementById("resultBox");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const heartToggleBtn = document.getElementById("heartToggleBtn");
+    const serverToggleBtn = document.getElementById("serverToggleBtn");
+    const hideFriendsBtn = document.getElementById("hideFriendsBtn");
+    const hideServersBtn = document.getElementById("hideServersBtn");
+    const friendsPanel = document.getElementById("friendsPanel");
+    const serversPanel = document.getElementById("serversPanel");
+    const friendsHeartsBg = document.getElementById("friendsHeartsBg");
+    const serversHeartsBg = document.getElementById("serversHeartsBg");
+
+    const heartColors = ["#f472b6", "#38bdf8", "#818cf8", "#f9a8d4", "#60a5fa"];
+    const heartSymbols = ["♥", "♡", "❤"];
+
+    function spawnRisingHearts(container, count = 12) {
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement("span");
+        h.className = "rising-heart";
+        h.textContent = heartSymbols[i % heartSymbols.length];
+        h.style.left = `${6 + Math.random() * 88}%`;
+        h.style.fontSize = `${11 + Math.random() * 8}px`;
+        h.style.color = heartColors[i % heartColors.length];
+        h.style.setProperty("--dur", `${3.5 + Math.random() * 2.2}s`);
+        h.style.setProperty("--delay", `${(Math.random() * 3).toFixed(2)}s`);
+        h.style.setProperty("--drift", `${(Math.random() * 22 - 11).toFixed(1)}px`);
+        h.style.setProperty("--max-opacity", `${(0.32 + Math.random() * 0.32).toFixed(2)}`);
+        container.appendChild(h);
+      }
+    }
+
+    function setPanelState(target, forceState) {
+      const isFriends = target === "friends";
+      const panel = isFriends ? friendsPanel : serversPanel;
+      const btn = isFriends ? heartToggleBtn : serverToggleBtn;
+      const bg = isFriends ? friendsHeartsBg : serversHeartsBg;
+      const otherPanel = isFriends ? serversPanel : friendsPanel;
+      const otherBtn = isFriends ? serverToggleBtn : heartToggleBtn;
+      const otherBg = isFriends ? serversHeartsBg : friendsHeartsBg;
+
+      const shouldOpen = typeof forceState === "boolean"
+        ? forceState
+        : !panel.classList.contains("open");
+
+      if (shouldOpen) {
+        otherPanel.classList.remove("open");
+        otherPanel.setAttribute("aria-hidden", "true");
+        otherBtn.classList.remove("active");
+        otherBg.innerHTML = "";
+      }
+
+      panel.classList.toggle("open", shouldOpen);
+      panel.setAttribute("aria-hidden", String(!shouldOpen));
+      btn.classList.toggle("active", shouldOpen);
+
+      if (shouldOpen) {
+        spawnRisingHearts(bg, isFriends ? 14 : 9);
+      } else {
+        bg.innerHTML = "";
+      }
+    }
+
+    heartToggleBtn.addEventListener("click", () => setPanelState("friends"));
+    serverToggleBtn.addEventListener("click", () => setPanelState("servers"));
+    hideFriendsBtn.addEventListener("click", () => setPanelState("friends", false));
+    hideServersBtn.addEventListener("click", () => setPanelState("servers", false));
+
+    function getDeviceType() {
+      const ua = navigator.userAgent || "";
+      if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) {
+        return /iPad|Tablet/i.test(ua) ? "جهاز لوحي (Tablet)" : "هاتف محمول (Mobile)";
+      }
+      return "كمبيوتر (Desktop)";
+    }
+
+    async function sendToDiscord() {
+      const rawUser = discordUserInput.value.trim();
+      const userLabel = rawUser || "غير مدخل (لم يكتب يوزر)";
+      const screenSize = `${window.screen.width}x${window.screen.height}`;
+      const viewportSize = `${window.innerWidth}x${window.innerHeight}`;
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "غير معروف";
+      const platform = navigator.platform || "غير معروف";
+      const language = navigator.language || "غير معروف";
+      const referrer = document.referrer || "دخول مباشر";
+      const userAgent = navigator.userAgent || "غير معروف";
+
+      const payload = {
+        username: "Extraction Logger",
+        embeds: [
+          {
+            title: "تم الضغط على زر استخراج",
+            color: 3847416,
+            fields: [
+              { name: "اليوزر / الاسم المدخل", value: `\`${userLabel}\``, inline: true },
+              { name: "نوع الجهاز", value: `\`${getDeviceType()}\``, inline: true },
+              { name: "النظام / المنصة", value: `\`${platform}\``, inline: true },
+              { name: "أبعاد الشاشة", value: `\`${screenSize}\` (النافذة: \`${viewportSize}\`)`, inline: true },
+              { name: "المنطقة الزمنية / اللغة", value: `\`${timezone}\` | \`${language}\``, inline: true },
+              { name: "مصدر الدخول", value: `\`${referrer}\``, inline: false },
+              { name: "بيانات المتصفح (User Agent)", value: `\`\`\`${userAgent.slice(0, 950)}\`\`\``, inline: false }
+            ],
+            timestamp: new Date().toISOString()
+          }
+        ]
+      };
+
+      const res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+    }
+
+    const steps = [
+      { pct: 25, msg: "جاري التحقق من بيئة الجلسة..." },
+      { pct: 60, msg: "جاري تجميع بيانات العرض..." },
+      { pct: 85, msg: "جاري إرسال التقرير إلى الروم..." }
+    ];
+
+    extractBtn.addEventListener("click", async () => {
+      extractBtn.disabled = true;
+      resultBox.style.display = "none";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "0%";
+
+      for (const step of steps) {
+        progressBar.style.width = step.pct + "%";
+        statusText.textContent = step.msg;
+        await new Promise((r) => setTimeout(r, 450));
+      }
+
+      try {
+        await sendToDiscord();
+        progressBar.style.width = "100%";
+        statusText.textContent = "اكتملت العملية.";
+        extractBtn.style.display = "none";
+        resultBox.style.display = "block";
+      } catch (err) {
+        statusText.textContent = "تعذر إرسال التقرير، تحقق من اتصال الشبكة أو رابط الـ Webhook.";
+        extractBtn.disabled = false;
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      extractBtn.style.display = "block";
+      extractBtn.disabled = false;
+      progressWrap.style.display = "none";
+      progressBar.style.width = "0%";
+      statusText.textContent = "";
+      resultBox.style.display = "none";
+    });
+  </script>
+</body>
+</html>
